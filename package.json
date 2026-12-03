@@ -4,7 +4,7 @@
   "description": "Diagnose whether the string literal expression contains Chinese characters, and can quickly convert them between the usage of different Chinese regions.",
   "version": "0.4.0",
   "icon": "icon.png",
-  "publisher": "Zeaon",
+  "publisher": "amlzq",
   "repository": {
     "type": "git",
     "url": "https://github.com/amlzq/csle-diagnostic"
