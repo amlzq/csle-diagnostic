@@ -1,3 +1,9 @@
+# 0.4.0
+
+- Simplified the README descriptions.
+- Updated the extension's marketplace listing.
+- Removed the dictionary file path from the dictionary panel.
+
 # 0.3.0
 
 - Added a custom dictionary: define your own word conversions, add entries from the right-click menu or quick fix, and manage them in one panel. Custom entries take priority over the built-in conversion, and the dictionary can be shared with your team.
