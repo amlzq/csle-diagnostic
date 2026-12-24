@@ -1,3 +1,7 @@
+# Unreleased
+
+- Updated the extension icon.
+
 # 0.4.0
 
 - Simplified the README descriptions.
