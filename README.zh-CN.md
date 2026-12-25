@@ -29,7 +29,11 @@
 - JavaScript and TypeScript
 - JSON
 - PHP
+- Properties
 - Python
+- YAML
+
+YAML 和 Properties 只检查值，保留键名和注释。使用 `cslediagnostic.excludeNamesByLanguage` 排除 YAML 键名或路径（如 `app.title`），Properties 按完整键名排除。
 
 如果你想支持更多语言，可以创建 [issue](https://github.com/amlzq/csle-diagnostic/issues)。
 

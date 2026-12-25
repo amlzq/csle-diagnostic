@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 import { getUserConfig } from '../utils/config';
+import { propertiesValues, yamlValues } from '../utils/resourceValues';
 import { shouldExclude } from '../utils/excludeNames';
 import { convertLiteral } from '../utils/convertLiteral';
 import { getCustomEntries } from '../utils/dictionaryStore';
@@ -35,8 +36,13 @@ type Extractor = (doc: vscode.TextDocument, options: ExtractOptions) =>
     Promise<{ content: string; range: vscode.Range }[]> | { content: string; range: vscode.Range }[];
 
 /** 返回 undefined 表示该语言不受支持 */
-function getExtractor(languageId: string): { extract: Extractor; docComment: boolean } | undefined {
-    switch (languageId) {
+function getExtractor(doc: vscode.TextDocument): { extract: Extractor; docComment: boolean } |
+    { resource: typeof yamlValues } | undefined {
+    switch (doc.languageId) {
+        case 'yaml': return { resource: yamlValues };
+        case 'properties':
+            // VS Code also uses this language ID for .gitconfig and other configuration files.
+            return doc.isUntitled || /\.properties$/i.test(doc.uri.path) ? { resource: propertiesValues } : undefined;
         // HTML/CSS/JSON 没有文档注释语法
         case 'css': return { extract: extractCssStrings, docComment: false };
         case 'dart': return { extract: extractDartStrings, docComment: true };
@@ -54,7 +60,7 @@ function getExtractor(languageId: string): { extract: Extractor; docComment: boo
 
 /** 纯扫描：不写入 DiagnosticCollection，返回需要转换的字符串及其转换结果 */
 export async function scanDocument(doc: vscode.TextDocument): Promise<ScanResult | undefined> {
-    const target = getExtractor(doc.languageId);
+    const target = getExtractor(doc);
     if (!target) {return undefined;}
 
     const { checkGlyph, convertGlyph, excludeNames, checkLiteralExpression, checkDocComment } = getUserConfig(doc);
@@ -62,15 +68,25 @@ export async function scanDocument(doc: vscode.TextDocument): Promise<ScanResult
     const to = toLocale(convertGlyph);
     const converter = createConverter(from, to, getCustomEntries(to));
 
-    const matches = await target.extract(doc, {
-        includeLiteralExpression: checkLiteralExpression,
-        includeDocComment: target.docComment && checkDocComment,
-    });
+    let matches: Awaited<ReturnType<Extractor>>;
+    if ('resource' in target) {
+        if (!checkLiteralExpression) {return { from, to, findings: [] };}
+        const spans = target.resource(doc.getText(), new Set(excludeNames));
+        matches = spans.map(({ start, end }) => {
+            const range = new vscode.Range(doc.positionAt(start), doc.positionAt(end));
+            return { range, content: doc.getText(range) };
+        });
+    } else {
+        matches = await target.extract(doc, {
+            includeLiteralExpression: checkLiteralExpression,
+            includeDocComment: target.docComment && checkDocComment,
+        });
+    }
 
     const findings: Finding[] = [];
     for (const { content, range } of matches) {
         if (!/[一-龥]/.test(content)) {continue;}
-        if (shouldExclude(doc, range, excludeNames)) {continue;}
+        if ('extract' in target && shouldExclude(doc, range, excludeNames)) {continue;}
         if (converter(content) === content) {continue;}
         const original = doc.getText(range);
         const fixed = convertLiteral(original, converter);

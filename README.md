@@ -29,7 +29,11 @@ Diagnoses whether string literal expressions contain Chinese characters, and can
 - JavaScript and TypeScript
 - JSON
 - PHP
+- Properties
 - Python
+- YAML
+
+YAML and Properties checks preserve keys and comments. Use `cslediagnostic.excludeNamesByLanguage` to exclude YAML keys or dotted paths and full Properties keys.
 
 If you want more supported languages, open an [issue](https://github.com/amlzq/csle-diagnostic/issues).
 

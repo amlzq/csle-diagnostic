@@ -29,11 +29,13 @@
     "onLanguage:javascript",
     "onLanguage:javascriptreact",
     "onLanguage:json",
+    "onLanguage:properties",
+    "onLanguage:yaml",
     "onLanguage:php",
     "onLanguage:python",
     "onLanguage:typescript",
     "onLanguage:typescriptreact",
-    "workspaceContains:**/*.{cjs,css,dart,htm,html,js,json,jsx,mjs,php,py,ts,tsx}"
+    "workspaceContains:**/*.{cjs,css,dart,htm,html,js,json,jsx,mjs,php,properties,py,ts,tsx,yaml,yml}"
   ],
   "main": "./out/extension.js",
   "l10n": "./l10n",
@@ -122,6 +124,12 @@
               "type": "string"
             },
             "json": {
+              "type": "string"
+            },
+            "properties": {
+              "type": "string"
+            },
+            "yaml": {
               "type": "string"
             },
             "php": {
@@ -510,7 +518,8 @@
     "tree-sitter-php": "^0.24.2",
     "tree-sitter-python": "^0.25.0",
     "vscode-nls": "^5.2.0",
-    "web-tree-sitter": "^0.25.10"
+    "web-tree-sitter": "^0.25.10",
+    "yaml": "^2.9.1"
   },
   "overrides": {
     "serialize-javascript": "^7.1.1"

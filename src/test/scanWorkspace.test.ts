@@ -39,6 +39,22 @@ suite('批量扫描测试', function () {
         assert.ok(summary.files[0].uri.fsPath.endsWith('b.py'));
     });
 
+    test('扫描 YAML 和 Properties 资源文件', async () => {
+        const resources = fs.mkdtempSync(path.join(os.tmpdir(), 'csle-resources-'));
+        try {
+            for (const ext of ['yml', 'yaml', 'properties']) {
+                fs.writeFileSync(path.join(resources, 'app.' + ext), '简体: 简体测试\n');
+            }
+            const result = await scanScope([vscode.Uri.file(resources)]);
+            assert.strictEqual(result.files.length, 3);
+            for (const file of result.files) {
+                assert.deepStrictEqual(file.findings.map(f => f.fixed), ['簡體測試']);
+            }
+        } finally {
+            fs.rmSync(resources, { recursive: true, force: true });
+        }
+    });
+
     test('maxFileSize 应跳过过大文件', async () => {
         const config = vscode.workspace.getConfiguration('cslediagnostic');
         await config.update('maxFileSize', 0.001, vscode.ConfigurationTarget.Global);

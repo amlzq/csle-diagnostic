@@ -1,5 +1,7 @@
 # Unreleased
 
+- Check YAML and Properties values in the editor and workspace scans. Exclude YAML keys or dotted paths and Properties keys.
+
 - Updated the extension icon.
 
 # 0.4.0
