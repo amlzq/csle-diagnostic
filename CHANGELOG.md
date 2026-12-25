@@ -1,5 +1,8 @@
 # Unreleased
 
+- Reduce repeated work and release parser memory during workspace scans. Report completed files accurately and stop sooner on cancellation.
+- Keep results available when applying edits fails. Report how many files could not be saved after edits were applied.
+
 - Preserve common placeholders and escapes during conversion, including custom dictionary matching. Skip nested expressions in JavaScript/TypeScript, Dart, Python and PHP interpolation. Avoid unchanged suggestions and keep PHP statement terminators outside edits.
 
 - Check Vue template text and static attributes, JS/TS scripts and CSS strings in the editor and workspace scans. Preserve interpolations, directives and CSS bindings.

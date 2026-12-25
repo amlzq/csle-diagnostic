@@ -8,7 +8,6 @@
   "cslediagnostic.checkDocComment.desc": "Documentation comments (Dart, JavaScript/TypeScript, PHP, Python and Vue scripts)",
   "cslediagnostic.excludeNames.desc": "Names excluded from checking in all languages (keys/fields/tags/function names/method chains, such as title, div, print, console.log, i18n.t). For names that apply to only one language, use `#cslediagnostic.excludeNamesByLanguage#`.",
   "cslediagnostic.excludeNamesByLanguage.desc": "Additional names excluded for a specific language only, on top of `#cslediagnostic.excludeNames#` (the two are merged). Pick a language as the item and enter comma-separated names as the value (e.g. `print, console.log, i18n.t`).",
-  "cslediagnostic.excludeNamesByLanguage.desc": "Additional names excluded for a specific language only, on top of `#cslediagnostic.excludeNames#` (the two are merged). Pick a language as the item and enter comma-separated names as the value (e.g. `print, console.log, i18n.t`).",
   "cslediagnostic.simplified": "Simplified Chinese",
   "cslediagnostic.simplified.desc": "Check for Simplified Chinese",
   "cslediagnostic.traditional.tw": "Chinese (Taiwan)",

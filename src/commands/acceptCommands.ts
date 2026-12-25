@@ -8,11 +8,15 @@ async function accept(store: ResultsStore, findings: Finding[]) {
     if (findings.length === 0) {return;}
     const config = vscode.workspace.getConfiguration('cslediagnostic');
     const preview = config.get<boolean>('previewBeforeApply', false);
-    const { applied, stale, failed, cancelled } = await applyFindings(findings, {
+    const { applied, stale, failed, saveFailures, cancelled } = await applyFindings(findings, {
         preview,
         save: config.get<boolean>('saveAfterApply', false),
     });
     if (cancelled) {return;}
+    if (failed) {
+        void vscode.window.showErrorMessage(vscode.l10n.t('Failed to apply the changes.'));
+        return;
+    }
 
     if (preview) {
         // 用户可能在预览中取消勾选了部分修改，无法得知实际应用了哪些，
@@ -23,8 +27,8 @@ async function accept(store: ResultsStore, findings: Finding[]) {
         store.resolve(findings, applied);
     }
 
-    if (failed) {
-        void vscode.window.showErrorMessage(vscode.l10n.t('Failed to apply the changes.'));
+    if (saveFailures) {
+        void vscode.window.showErrorMessage(vscode.l10n.t('Changes applied, but {0} files could not be saved.', saveFailures));
     } else if (stale.length > 0) {
         void vscode.window.showWarningMessage(
             vscode.l10n.t('Converted {0}, skipped {1} that changed since the scan. Rescan to refresh.', applied.length, stale.length)

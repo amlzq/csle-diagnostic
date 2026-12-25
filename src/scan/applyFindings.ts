@@ -8,6 +8,7 @@ export interface ApplyResult {
     stale: Finding[];
     /** WorkspaceEdit 被拒绝（此时 applied 为空） */
     failed: boolean;
+    saveFailures: number;
     /** 用户在 Refactor Preview 中取消（此时 applied 为空，列表应保持不变） */
     cancelled: boolean;
 }
@@ -24,20 +25,23 @@ export interface ApplyOptions {
  * 应用前会重新核对文档中的原文，扫描之后被修改过的条目会被跳过。
  */
 export async function applyFindings(findings: Finding[], options: ApplyOptions = {}): Promise<ApplyResult> {
-    const result: ApplyResult = { applied: [], stale: [], failed: false, cancelled: false };
+    const result: ApplyResult = { applied: [], stale: [], failed: false, saveFailures: 0, cancelled: false };
     const metadata = options.preview
         ? { needsConfirmation: true, label: vscode.l10n.t('Chinese Expression Diagnostic') }
         : undefined;
     const byUri = new Map<string, Finding[]>();
     for (const f of findings) {
         const key = f.uri.toString();
-        byUri.set(key, [...(byUri.get(key) ?? []), f]);
+        const group = byUri.get(key);
+        if (group) {group.push(f);}
+        else {byUri.set(key, [f]);}
     }
 
     const edit = new vscode.WorkspaceEdit();
+    const changed = new Set<vscode.TextDocument>();
     for (const group of byUri.values()) {
         const doc = await vscode.workspace.openTextDocument(group[0].uri);
-        const sorted = [...group].sort((a, b) => a.range.start.compareTo(b.range.start));
+        const sorted = group.sort((a, b) => a.range.start.compareTo(b.range.start));
         let lastEnd: vscode.Position | undefined;
         for (const f of sorted) {
             const overlaps = lastEnd !== undefined && f.range.start.isBefore(lastEnd);
@@ -46,6 +50,7 @@ export async function applyFindings(findings: Finding[], options: ApplyOptions =
                 continue;
             }
             edit.replace(f.uri, f.range, f.fixed, metadata);
+            if (options.save) {changed.add(doc);}
             result.applied.push(f);
             lastEnd = f.range.end;
         }
@@ -53,11 +58,11 @@ export async function applyFindings(findings: Finding[], options: ApplyOptions =
 
     if (result.applied.length > 0) {
         if (await vscode.workspace.applyEdit(edit)) {
-            if (options.save) {
-                const uris = new Map(result.applied.map(f => [f.uri.toString(), f.uri]));
-                for (const uri of uris.values()) {
-                    const doc = vscode.workspace.textDocuments.find(d => d.uri.toString() === uri.toString());
-                    await doc?.save();
+            for (const doc of changed) {
+                try {
+                    if (!await doc.save()) {result.saveFailures++;}
+                } catch {
+                    result.saveFailures++;
                 }
             }
         } else {

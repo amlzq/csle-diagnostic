@@ -14,6 +14,7 @@
   "Scan cancelled.": "已取消掃描。",
   "No supported files found.": "找不到支援的檔案。",
   "No content to convert in {0} files.": "已掃描 {0} 個檔案，沒有需要轉換的內容。",
+  "Changes applied, but {0} files could not be saved.": "已套用修改，但有 {0} 個檔案未能儲存。",
   "Failed to apply the changes.": "套用修改失敗。",
   "Converted {0}, skipped {1} that changed since the scan. Rescan to refresh.": "已轉換 {0} 處，略過 {1} 處（掃描後已被修改），請重新掃描。",
   "Converted {0}.": "已轉換 {0} 處。",

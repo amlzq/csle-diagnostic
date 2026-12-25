@@ -197,7 +197,11 @@ export async function extractDartStrings(
         }
     };
 
-    walk(tree.rootNode);
+    try {
+        walk(tree.rootNode);
+    } finally {
+        tree.delete();
+    }
     return result;
 }
 
@@ -360,7 +364,11 @@ export async function extractHtmlStrings(
         }
     };
 
-    walk(tree.rootNode);
+    try {
+        walk(tree.rootNode);
+    } finally {
+        tree.delete();
+    }
     return result;
 }
 
@@ -420,7 +428,11 @@ export async function extractCssStrings(
         }
     };
 
-    walk(tree.rootNode);
+    try {
+        walk(tree.rootNode);
+    } finally {
+        tree.delete();
+    }
     return result;
 }
 
@@ -488,7 +500,11 @@ export async function extractPHPStrings(
         }
     };
 
-    walk(tree.rootNode);
+    try {
+        walk(tree.rootNode);
+    } finally {
+        tree.delete();
+    }
     return result;
 }
 
@@ -581,9 +597,11 @@ export async function extractPythonStrings(
         }
     };
 
-    collectDocstrings(tree.rootNode);
-    if (includeLiteralExpression || includeDocComment) {
+    try {
+        collectDocstrings(tree.rootNode);
         walk(tree.rootNode);
+    } finally {
+        tree.delete();
     }
     return result;
 }

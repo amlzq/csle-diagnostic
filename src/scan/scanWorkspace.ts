@@ -48,6 +48,7 @@ async function isDirectory(uri: vscode.Uri): Promise<boolean> {
 
 /** 收集范围内的待扫描文件；scope 为空表示整个工作区 */
 export async function collectFiles(scope: vscode.Uri[], token?: vscode.CancellationToken): Promise<vscode.Uri[]> {
+    if (token?.isCancellationRequested) {return [];}
     const exclude = buildExcludeGlob();
     const found = new Map<string, vscode.Uri>();
     const add = (uris: vscode.Uri[]) => uris.forEach(u => found.set(u.toString(), u));
@@ -56,6 +57,7 @@ export async function collectFiles(scope: vscode.Uri[], token?: vscode.Cancellat
         add(await vscode.workspace.findFiles(INCLUDE_GLOB, exclude, undefined, token));
     } else {
         for (const uri of scope) {
+            if (token?.isCancellationRequested) {break;}
             if (await isDirectory(uri)) {
                 add(await vscode.workspace.findFiles(new vscode.RelativePattern(uri, INCLUDE_GLOB), exclude, undefined, token));
             } else {
@@ -68,11 +70,14 @@ export async function collectFiles(scope: vscode.Uri[], token?: vscode.Cancellat
 
 async function openForScan(uri: vscode.Uri): Promise<vscode.TextDocument> {
     const key = uri.toString();
-    const alreadyOpen = vscode.workspace.textDocuments.find(d => d.uri.toString() === key);
-    if (alreadyOpen) {return alreadyOpen;}
-    scanOpenedUris.add(key);
+    // VS Code reuses open documents, including unsaved edits. Concurrent scans
+    // can overlap briefly while a cancelled background scan is winding down.
+    const pending = scanOpenedUris.get(key);
+    if (pending) {return pending;}
+    const opening = vscode.workspace.openTextDocument(uri);
+    scanOpenedUris.set(key, opening);
     try {
-        return await vscode.workspace.openTextDocument(uri);
+        return await opening;
     } finally {
         scanOpenedUris.delete(key);
     }
@@ -96,6 +101,7 @@ export async function scanScope(
     const summary: ScanSummary = { files: [], scanned: 0, skippedLarge: 0, failed: 0, cancelled: false };
 
     let next = 0;
+    let completed = 0;
     const worker = async () => {
         while (next < uris.length) {
             if (token?.isCancellationRequested) {
@@ -105,12 +111,20 @@ export async function scanScope(
             const uri = uris[next++];
             try {
                 const stat = await vscode.workspace.fs.stat(uri);
+                if (token?.isCancellationRequested) {return;}
                 if (stat.size > maxBytes) {
                     summary.skippedLarge++;
                     continue;
                 }
                 const doc = await openForScan(uri);
+                if (token?.isCancellationRequested) {return;}
+                const version = doc.version;
                 const result = await scanDocument(doc);
+                if (token?.isCancellationRequested) {return;}
+                if (doc.version !== version) {
+                    summary.failed++;
+                    continue;
+                }
                 summary.scanned++;
                 if (result && result.findings.length > 0) {
                     summary.files.push({ uri, findings: result.findings });
@@ -121,10 +135,10 @@ export async function scanScope(
                 if (options.yieldBetweenFiles) {
                     await new Promise<void>(resolve => setImmediate(resolve));
                 }
-                progress?.report({
-                    message: `${Math.min(next, uris.length)} / ${uris.length}`,
-                    increment: uris.length > 0 ? 100 / uris.length : 0,
-                });
+                if (!token?.isCancellationRequested) {
+                    completed++;
+                    progress?.report({ message: `${completed} / ${uris.length}`, increment: 100 / uris.length });
+                }
             }
         }
     };
