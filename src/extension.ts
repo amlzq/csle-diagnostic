@@ -3,14 +3,12 @@
 import * as vscode from 'vscode';
 import { refreshDiagnostics } from './diagnostics';
 import { CsleCodeActionProvider } from './quickfix/codeActionProvider';
-import { prewarmTreeSitterRuntime } from './utils/stringExtractor';
+import { prewarmTreeSitterRuntime, supportedLanguages } from './extractors';
 import { ensureOpenCC } from './utils/opencc';
 import { registerScanCommands } from './commands/diagnosticAll';
 import { scheduleAutoDiagnostic } from './commands/autoDiagnostic';
 import { registerDictionary, onDidChangeDictionary } from './utils/dictionaryStore';
 import { scanOpenedUris } from './scan/scanState';
-
-const languages = ['css', 'dart', 'html', 'javascript', 'javascriptreact', 'json', 'jsonc', 'properties', 'vue', 'xml', 'yaml', 'php', 'python', 'typescript', 'typescriptreact'];
 
 export async function activate(context: vscode.ExtensionContext) {
     await ensureOpenCC();
@@ -22,7 +20,7 @@ export async function activate(context: vscode.ExtensionContext) {
     const perDocState = new Map<string, { running: boolean; requestedVersion: number; doc: vscode.TextDocument }>();
 
     function requestDiagnostics(doc: vscode.TextDocument) {
-        if (!languages.includes(doc.languageId)) {return;}
+        if (!supportedLanguages.includes(doc.languageId)) {return;}
         if (scanOpenedUris.has(doc.uri.toString())) {return;}
 
         const key = doc.uri.toString();
@@ -66,7 +64,7 @@ export async function activate(context: vscode.ExtensionContext) {
 
     context.subscriptions.push(
         vscode.languages.registerCodeActionsProvider(
-            languages,
+            supportedLanguages,
             new CsleCodeActionProvider(),
             { providedCodeActionKinds: [vscode.CodeActionKind.QuickFix] }
         )

@@ -1,5 +1,7 @@
 import * as assert from 'assert';
-import { propertiesValues, yamlValues, ValueSpan } from '../../utils/resourceValues';
+import { propertiesValues } from '../../extractors/propertiesExtractor';
+import { yamlValues } from '../../extractors/yamlExtractor';
+import type { ValueSpan } from '../../extractors/types';
 
 function values(text: string, spans: ValueSpan[]) {
     return spans.map(({ start, end }) => text.slice(start, end));

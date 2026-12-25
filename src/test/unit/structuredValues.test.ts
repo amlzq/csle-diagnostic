@@ -1,5 +1,6 @@
 import * as assert from 'assert';
-import { jsonValues, xmlValues } from '../../utils/structuredValues';
+import { jsonValues } from '../../extractors/jsonExtractor';
+import { xmlValues } from '../../extractors/xmlExtractor';
 
 function extract(parse: typeof jsonValues, source: string, excluded: string[] = []) {
     return parse(source, new Set(excluded)).map(({ start, end }) => source.slice(start, end));

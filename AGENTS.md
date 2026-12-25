@@ -11,7 +11,8 @@ VS Code extension written in TypeScript. Sources live in `src/` and compile to `
 - `src/scan/` — document/workspace scanning and applying findings
 - `src/quickfix/` — quick fix (code action) provider
 - `src/commands/` — diagnose all, accept all, auto diagnostic on open
-- `src/utils/` — config, OpenCC wrapper, string extraction, custom dictionary store
+- `src/extractors/` — language registry, text extractors, shared Tree-sitter runtime
+- `src/utils/` — config, OpenCC wrapper, custom dictionary store
 - `src/view/` — results tree view and the custom dictionary webview panel
 - `src/test/` — integration tests (VS Code test CLI); `src/test/unit/` — Mocha unit tests
 - `l10n/` and `package.nls.*.json` — localized UI strings (zh-cn, zh-hk, zh-mo, zh-tw)

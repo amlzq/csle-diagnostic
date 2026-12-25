@@ -1,11 +1,11 @@
 import * as assert from 'assert';
 import { createTextDocument } from '../mock/vscode';
-import { extractVueStrings } from '../../utils/vueExtractor';
-import type { ExtractOptions } from '../../utils/stringExtractor';
+import { extractVueText } from '../../extractors/vueExtractor';
+import type { ExtractOptions } from '../../extractors/types';
 
 async function extract(source: string, options?: ExtractOptions) {
     const doc = createTextDocument(source, 'vue');
-    return (await extractVueStrings(doc, options)).map(match => doc.getText(match.range));
+    return (await extractVueText(doc, options)).map(match => doc.getText(match.range));
 }
 
 suite('Vue single-file components', () => {

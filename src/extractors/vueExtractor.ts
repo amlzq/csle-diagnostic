@@ -1,14 +1,16 @@
 import { NodeTypes, parse, type ElementNode, type SourceLocation } from '@vue/compiler-dom';
 import * as vscode from 'vscode';
-import { extractCssStrings, extractWebStrings, type ExtractOptions } from './stringExtractor';
+import { extractCssText } from './cssExtractor';
+import { extractJavaScriptText } from './javascriptExtractor';
+import type { ExtractedText, ExtractOptions, TextSource } from './types';
 
 function attribute(node: ElementNode, name: string) {
     return node.props.find(prop => prop.type === NodeTypes.ATTRIBUTE && prop.name === name);
 }
 
-export async function extractVueStrings(doc: vscode.TextDocument, options: ExtractOptions = {}) {
+export async function extractVueText(doc: TextSource, options: ExtractOptions = {}) {
     const text = doc.getText();
-    const result: { content: string; range: vscode.Range }[] = [];
+    const result: ExtractedText[] = [];
     const excluded = new Set(options.excludeNames);
     let root;
     try {
@@ -56,9 +58,9 @@ export async function extractVueStrings(doc: vscode.TextDocument, options: Extra
             positionAt: (offset: number) => doc.positionAt(body.start.offset + offset),
         };
         if (block.tag === 'script' && (!language || ['js', 'ts', 'jsx', 'tsx'].includes(language))) {
-            for (const match of extractWebStrings(section, options)) {result.push(match);}
+            for (const match of extractJavaScriptText(section, options)) {result.push(match);}
         } else if (block.tag === 'style' && (!language || language === 'css')) {
-            const matches = await extractCssStrings(section, { ...options, includeDocComment: false, skipCssBindings: true });
+            const matches = await extractCssText(section, { ...options, includeDocComment: false, skipCssBindings: true });
             for (const match of matches) {result.push(match);}
         }
     }
