@@ -15,6 +15,7 @@ Diagnoses whether string literal expressions contain Chinese characters, and can
 
 - **Live diagnostics**: Flag Chinese characters in string literals as you type and optionally check documentation comments in supported languages.
 - **Quick fixes**: Convert characters and regional wording between Simplified Chinese, Traditional Chinese (Taiwan or Hong Kong), and general Traditional Chinese.
+- **Placeholder protection** preserves common placeholders such as `{name}`, `%s`, `{{ user }}` and escape sequences such as `\n`. Dictionary entries match only within the surrounding text.
 - **Regional settings**: Choose one variant to check and a different one to convert to.
 - **Exclusion rules**: Skip specific keys, tags, and function arguments globally or by language.
 - **Custom dictionary**: Override built-in mappings for each target variant, import and export entries, and share dictionaries through the project repository.

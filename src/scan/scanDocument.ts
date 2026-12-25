@@ -92,10 +92,9 @@ export async function scanDocument(doc: vscode.TextDocument): Promise<ScanResult
     for (const { content, range } of matches) {
         if (!/[一-龥]/.test(content)) {continue;}
         if ('extract' in target && shouldExclude(doc, range, excludeNames)) {continue;}
-        if (converter(content) === content) {continue;}
         const original = doc.getText(range);
         const fixed = convertLiteral(original, converter);
-        if (!fixed) {continue;}
+        if (!fixed || fixed === original) {continue;}
         findings.push({ uri: doc.uri, range, original, fixed });
     }
     return { from, to, findings };

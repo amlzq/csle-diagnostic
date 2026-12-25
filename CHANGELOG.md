@@ -1,5 +1,7 @@
 # Unreleased
 
+- Preserve common placeholders and escapes during conversion, including custom dictionary matching. Skip nested expressions in JavaScript/TypeScript, Dart, Python and PHP interpolation. Avoid unchanged suggestions and keep PHP statement terminators outside edits.
+
 - Check Vue template text and static attributes, JS/TS scripts and CSS strings in the editor and workspace scans. Preserve interpolations, directives and CSS bindings.
 
 - Check XML text, CDATA and attribute values in the editor and workspace scans. Exclude elements or attributes by name.

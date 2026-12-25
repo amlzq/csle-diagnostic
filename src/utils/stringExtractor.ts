@@ -167,14 +167,19 @@ export async function extractDartStrings(
         if (!node) {return;}
 
         if (includeLiteralExpression && node.type === 'string_literal') {
-            const start = node.startIndex;
-            const end = node.endIndex;
-            const range = new vscode.Range(doc.positionAt(start), doc.positionAt(end));
-            const raw = doc.getText(range);
-            result.push({
-                content: stripDartString(raw),
-                range,
-            });
+            const push = (start: number, end: number) => {
+                if (end <= start) {return;}
+                const range = new vscode.Range(doc.positionAt(start), doc.positionAt(end));
+                result.push({ content: stripDartString(doc.getText(range)), range });
+            };
+            let cursor = node.startIndex;
+            for (const child of node.namedChildren) {
+                if (child.type !== 'template_substitution') {continue;}
+                push(cursor, child.startIndex);
+                cursor = child.endIndex;
+            }
+            push(cursor, node.endIndex);
+            return; // Nested literals belong to interpolation expressions.
         }
 
         if (includeDocComment && typeof node.type === 'string' && node.type.includes('comment')) {
@@ -235,6 +240,15 @@ export function extractWebStrings(
     }
 
     traverse(ast, {
+        TemplateLiteral(path: NodePath<t.TemplateLiteral>) {
+            path.skip();
+            if (!includeLiteralExpression) {return;}
+            for (const part of path.node.quasis) {
+                const [start, end] = part.range!;
+                const raw = text.slice(start, end);
+                if (/[一-龥]/.test(raw)) {push(raw, start, end);}
+            }
+        },
         JSXText(path: NodePath<t.JSXText>) {
             if (!includeLiteralExpression) {return;}
             const value = path.node.value.trim();
@@ -249,16 +263,6 @@ export function extractWebStrings(
             if (val && val.type === 'StringLiteral' && /[一-龥]/.test(val.value)) {
                 const [start, end] = val.range!;
                 push(val.value, start, end);
-            }
-        },
-        TemplateElement(path: NodePath<t.TemplateElement>) {
-            if (!includeLiteralExpression) {return;}
-            const nodeRange = path.node.range;
-            if (!nodeRange) {return;}
-            const [start, end] = nodeRange;
-            const value = doc.getText(new vscode.Range(doc.positionAt(start), doc.positionAt(end)));
-            if (value && /[一-龥]/.test(value)) {
-                push(value, start, end);
             }
         },
         StringLiteral(path: NodePath<t.StringLiteral>) {
@@ -443,9 +447,8 @@ export async function extractPHPStrings(
     }
 
     const addNodeRange = (node: any) => {
-        let start = node.startIndex;
-        let end = node.endIndex;
-        if (text[end] === ';') {end += 1;}
+        const start = node.startIndex;
+        const end = node.endIndex;
 
         const range = new vscode.Range(doc.positionAt(start), doc.positionAt(end));
         result.push({
@@ -460,7 +463,16 @@ export async function extractPHPStrings(
         if (!node) {return;}
 
         if (includeLiteralExpression && shouldCaptureTypes.has(node.type)) {
-            addNodeRange(node);
+            const body = node.type === 'heredoc' ? node.childForFieldName('value') : node;
+            if ((node.type === 'encapsed_string' || node.type === 'heredoc') && body &&
+                body.namedChildren.some((child: any) => !['string_content', 'escape_sequence'].includes(child.type))) {
+                for (const child of body.namedChildren) {
+                    if (child.type === 'string_content') {addNodeRange(child);}
+                }
+            } else {
+                addNodeRange(node);
+            }
+            return;
         } else if (includeDocComment && node.type === 'comment') {
             const start = node.startIndex;
             const end = node.endIndex;
@@ -512,6 +524,7 @@ export async function extractPythonStrings(
 
     const collectStringContentRanges = (node: any) => {
         if (!node) {return;}
+        if (node.type === 'interpolation') {return;}
         if (node.type === 'string_content') {
             docstringContentRanges.add(`${node.startIndex}:${node.endIndex}`);
         }
@@ -555,6 +568,7 @@ export async function extractPythonStrings(
 
     const walk = (node: any) => {
         if (!node) {return;}
+        if (node.type === 'interpolation') {return;}
         if (node.type === 'string_content') {
             const key = `${node.startIndex}:${node.endIndex}`;
             const isDocstring = docstringContentRanges.has(key);

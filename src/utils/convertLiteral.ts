@@ -1,54 +1,30 @@
-/**
- * 转换字符串字面量（含引号等包裹）中的中文，保留引号 / 前缀 / 后缀。
- * 供 QuickFix 与批量扫描共用，保证两处结果一致。
- */
-export function convertLiteral(original: string, converter: (text: string) => string): string | null {
-    let quote = original[0];
-    let content = original;
+// Keep placeholders and escapes out of both dictionary matching and OpenCC.
+// Language parsers handle nested expressions before this formatting step.
+const protectedToken = /\\(?:u\{[\da-f]+\}|u[\da-f]{4}|x[\da-f]{2}|[\s\S])|\$\{[^{}\r\n]*\}|\{\{[^{}\r\n]*\}\}|\{[\p{L}\p{N}_.-]+(?::[^{}\r\n]*)?\}|%(?:\([^)\r\n]+\)|\d+\$)?[-+0 #]*\d*(?:\.\d+)?[a-z%]|\$[\p{L}_][\p{L}\p{N}_]*/giu;
 
-    // 单引号 / 双引号
-    if ((quote === '"' || quote === "'") && original.length >= 2 && original[0] === original[original.length - 1]) {
-        content = original.slice(1, -1);
-        return quote + converter(content) + quote;
+function convertText(text: string, converter: (value: string) => string): string {
+    let result = '';
+    let start = 0;
+    for (const match of text.matchAll(protectedToken)) {
+        if (match.index! > start) {result += converter(text.slice(start, match.index));}
+        result += match[0];
+        start = match.index! + match[0].length;
     }
+    return start < text.length ? result + converter(text.slice(start)) : result;
+}
 
-    // 原始字符串 r'...' 或 r"..." or r'''...''' (python)
-    if ((original.startsWith('r"') && original.endsWith('"')) ||
-        (original.startsWith("r'") && original.endsWith("'"))) {
-        content = original.slice(2, -1);
-        return original.slice(0, 2) + converter(content) + original.slice(-1);
-    }
-
-    // 反引号 (JS/TS)
-    if (quote === '`' && original.endsWith('`')) {
-        content = original.slice(1, -1);
-        return '`' + converter(content) + '`';
-    }
-
-    // 三引号 (Dart/Python)
-    if (original.startsWith('"""') || original.startsWith("'''") ||
-        original.startsWith('r"""') || original.startsWith("r'''")) {
-        const isRaw = original.startsWith('r');
-        quote = isRaw ? original.slice(0, 4) : original.slice(0, 3);
-        const suffix = isRaw ? original.slice(-4) : original.slice(-3);
-        content = original.slice(quote.length, original.length - suffix.length);
-        return quote + converter(content) + suffix;
-    }
-
-    // PHP Heredoc / Nowdoc
+/** Shared by Quick Fix and workspace scans. Only convert the literal body. */
+export function convertLiteral(original: string, converter: (text: string) => string): string {
     if (original.startsWith('<<<')) {
-        const lines = original.split('\n');
-        if (lines.length >= 2) {
-            const firstLine = lines[0];
-            const endMarkerIndex = lines.findIndex((line, idx) => idx > 0 && line.trim().match(/^\w+;$/));
-            if (endMarkerIndex > 0) {
-                const contentLines = lines.slice(1, endMarkerIndex);
-                const convertedLines = contentLines.map(line => converter(line));
-                return [firstLine, ...convertedLines, lines[endMarkerIndex]].join('\n');
-            }
-        }
+        const first = original.indexOf('\n');
+        const last = original.lastIndexOf('\n');
+        if (first < 0 || last <= first) {return original;}
+        return original.slice(0, first + 1) + convertText(original.slice(first + 1, last), converter)
+            + original.slice(last);
     }
-
-    // JSX/TSX
-    return converter(content);
+    const prefix = /^(?:r)?("""|'''|["'`])/.exec(original);
+    if (prefix && original.endsWith(prefix[1]) && original.length >= prefix[0].length + prefix[1].length) {
+        return prefix[0] + convertText(original.slice(prefix[0].length, -prefix[1].length), converter) + prefix[1];
+    }
+    return convertText(original, converter);
 }
