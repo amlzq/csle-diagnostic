@@ -29,13 +29,15 @@
     "onLanguage:javascript",
     "onLanguage:javascriptreact",
     "onLanguage:json",
+    "onLanguage:jsonc",
+    "onLanguage:xml",
     "onLanguage:properties",
     "onLanguage:yaml",
     "onLanguage:php",
     "onLanguage:python",
     "onLanguage:typescript",
     "onLanguage:typescriptreact",
-    "workspaceContains:**/*.{cjs,css,dart,htm,html,js,json,jsx,mjs,php,properties,py,ts,tsx,yaml,yml}"
+    "workspaceContains:**/*.{cjs,css,dart,htm,html,js,json,jsonc,jsx,mjs,php,properties,py,ts,tsx,xml,yaml,yml}"
   ],
   "main": "./out/extension.js",
   "l10n": "./l10n",
@@ -124,6 +126,12 @@
               "type": "string"
             },
             "json": {
+              "type": "string"
+            },
+            "jsonc": {
+              "type": "string"
+            },
+            "xml": {
               "type": "string"
             },
             "properties": {
@@ -510,11 +518,12 @@
     "@babel/parser": "^7.28.6",
     "@babel/traverse": "^7.28.6",
     "@babel/types": "^7.28.6",
+    "jsonc-parser": "^3.3.1",
     "opencc-js": "^1.4.2",
+    "saxes": "^6.0.0",
     "tree-sitter-css": "^0.23.2",
     "tree-sitter-dart": "^1.0.0",
     "tree-sitter-html": "^0.23.2",
-    "tree-sitter-json": "^0.24.8",
     "tree-sitter-php": "^0.24.2",
     "tree-sitter-python": "^0.25.0",
     "vscode-nls": "^5.2.0",

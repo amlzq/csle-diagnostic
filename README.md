@@ -27,11 +27,14 @@ Diagnoses whether string literal expressions contain Chinese characters, and can
 - Dart
 - HTML
 - JavaScript and TypeScript
-- JSON
+- JSON / JSONC
 - PHP
 - Properties
 - Python
+- XML
 - YAML
+
+JSON and JSONC check string values only. Exclude keys or dotted paths such as `app.title`. XML checks text, CDATA and attributes. Exclude an element by name to skip its subtree, or exclude an attribute by name.
 
 YAML and Properties checks preserve keys and comments. Use `cslediagnostic.excludeNamesByLanguage` to exclude YAML keys or dotted paths and full Properties keys.
 

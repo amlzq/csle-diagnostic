@@ -1,5 +1,7 @@
 # Unreleased
 
+- Check XML text, CDATA and attribute values in the editor and workspace scans. Exclude elements or attributes by name.
+- Support JSONC comments and trailing commas. Check only string values in JSON and JSONC, preserving keys.
 - Check YAML and Properties values in the editor and workspace scans. Exclude YAML keys or dotted paths and Properties keys.
 
 - Updated the extension icon.

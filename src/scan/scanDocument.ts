@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 import { getUserConfig } from '../utils/config';
+import { jsonValues, xmlValues } from '../utils/structuredValues';
 import { propertiesValues, yamlValues } from '../utils/resourceValues';
 import { shouldExclude } from '../utils/excludeNames';
 import { convertLiteral } from '../utils/convertLiteral';
@@ -9,7 +10,6 @@ import {
     extractCssStrings,
     extractDartStrings,
     extractHtmlStrings,
-    extractJsonStrings,
     extractPHPStrings,
     extractPythonStrings,
     extractWebStrings,
@@ -43,13 +43,15 @@ function getExtractor(doc: vscode.TextDocument): { extract: Extractor; docCommen
         case 'properties':
             // VS Code also uses this language ID for .gitconfig and other configuration files.
             return doc.isUntitled || /\.properties$/i.test(doc.uri.path) ? { resource: propertiesValues } : undefined;
-        // HTML/CSS/JSON 没有文档注释语法
+        // HTML/CSS 没有文档注释语法
         case 'css': return { extract: extractCssStrings, docComment: false };
         case 'dart': return { extract: extractDartStrings, docComment: true };
         case 'html': return { extract: extractHtmlStrings, docComment: false };
         case 'javascript':
         case 'javascriptreact': return { extract: extractWebStrings, docComment: true };
-        case 'json': return { extract: extractJsonStrings, docComment: false };
+        case 'json':
+        case 'jsonc': return { resource: jsonValues };
+        case 'xml': return { resource: xmlValues };
         case 'php': return { extract: extractPHPStrings, docComment: true };
         case 'python': return { extract: extractPythonStrings, docComment: true };
         case 'typescript':

@@ -27,11 +27,14 @@
 - Dart
 - HTML
 - JavaScript and TypeScript
-- JSON
+- JSON / JSONC
 - PHP
 - Properties
 - Python
+- XML
 - YAML
+
+JSON 和 JSONC 只检查字符串值，可按键名或路径（如 `app.title`）排除。XML 检查文本、CDATA 和属性值，可按元素名排除整个子树，或按属性名排除指定属性。
 
 YAML 和 Properties 只检查值，保留键名和注释。使用 `cslediagnostic.excludeNamesByLanguage` 排除 YAML 键名或路径（如 `app.title`），Properties 按完整键名排除。
 
