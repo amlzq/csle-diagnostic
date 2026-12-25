@@ -2,7 +2,7 @@ import type { Locale } from '../conversion/opencc';
 import { createDocumentConverter } from '../conversion/conversionService';
 import * as vscode from 'vscode';
 import { getExtractor } from '../extractors';
-import { shouldExclude } from '../utils/excludeNames';
+import { shouldExclude } from '../diagnostics/excludeNames';
 
 export interface Finding {
     uri: vscode.Uri;

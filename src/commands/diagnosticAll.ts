@@ -1,10 +1,11 @@
+import { ResultsStore } from '../scan/resultsStore';
 import * as vscode from 'vscode';
-import { getUserConfig } from '../utils/config';
+import { getUserConfig } from '../config';
 import { toLocale } from '../conversion/locale';
 import { Finding } from '../scan/scanDocument';
 import { ScanSummary, scanScope } from '../scan/scanWorkspace';
 import { registerAcceptCommands } from './acceptCommands';
-import { RESULTS_VIEW_ID, ResultNode, ResultsStore, ResultsTreeProvider } from '../view/resultsTreeProvider';
+import { RESULTS_VIEW_ID, ResultNode, ResultsTreeProvider } from '../view/resultsTreeProvider';
 
 export type ScanOutcome =
     | { status: 'skipped' }

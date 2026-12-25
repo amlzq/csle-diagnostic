@@ -1,8 +1,8 @@
+import { ResultsStore } from '../scan/resultsStore';
 import * as assert from 'assert';
 import * as vscode from 'vscode';
 import { scheduleAutoDiagnostic } from '../commands/autoDiagnostic';
 import { runScan } from '../commands/diagnosticAll';
-import { ResultsStore } from '../view/resultsTreeProvider';
 import { delay, withConfig } from './utils';
 
 const fakeFiles = (n: number) => Array.from({ length: n }, (_, i) => vscode.Uri.file(`/tmp/f${i}.ts`));

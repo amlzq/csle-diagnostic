@@ -1,10 +1,10 @@
+import { ResultsStore } from '../scan/resultsStore';
 import * as assert from 'assert';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import * as vscode from 'vscode';
 import { runScan } from '../commands/diagnosticAll';
-import { ResultsStore } from '../view/resultsTreeProvider';
 
 suite('runScan 互斥与静默模式测试', function () {
     this.timeout(60000);

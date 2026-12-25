@@ -1,3 +1,4 @@
+import { ResultsStore } from '../scan/resultsStore';
 import * as assert from 'assert';
 import * as fs from 'fs';
 import * as os from 'os';
@@ -6,7 +7,6 @@ import * as vscode from 'vscode';
 import { applyFindings, shiftFinding } from '../scan/applyFindings';
 import { Finding } from '../scan/scanDocument';
 import { scanScope } from '../scan/scanWorkspace';
-import { ResultsStore } from '../view/resultsTreeProvider';
 
 suite('应用修改测试', function () {
     this.timeout(60000);
@@ -70,6 +70,27 @@ suite('应用修改测试', function () {
         assert.strictEqual(shifted.range.start.character, 7);
         assert.strictEqual(shifted.range.end.character, 11);
         assert.strictEqual(shiftFinding(first, [second]), first);
+    });
+
+    test('partial edits shift only later results on the same line and file', () => {
+        const a = vscode.Uri.file(path.join(dir, 'a.ts'));
+        const b = vscode.Uri.file(path.join(dir, 'b.py'));
+        const item = (uri: vscode.Uri, line: number, col: number): Finding => ({
+            uri, range: new vscode.Range(line, col, line, col + 2), original: '内存', fixed: '記憶體',
+        });
+        const first = item(a, 0, 0);
+        const last = item(a, 0, 8);
+        const files = [
+            { uri: a, findings: [first, item(a, 0, 4), last, item(a, 0, 12), item(a, 1, 4)] },
+            { uri: b, findings: [item(b, 0, 4)] },
+        ];
+        const store = new ResultsStore();
+        try {
+            store.set([], { files, scanned: 2, skippedLarge: 0, failed: 0, cancelled: false });
+            store.resolve([first, last], [last, first]);
+            assert.deepStrictEqual(store.files.map(file => file.findings.map(f => f.range.start.character)),
+                [[5, 14, 4], [4]]);
+        } finally {store.dispose();}
     });
 
     test('ResultsStore.resolve 应移除已处理条目并清理空文件', () => {

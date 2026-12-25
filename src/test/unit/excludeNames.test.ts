@@ -1,5 +1,5 @@
 import * as assert from 'assert';
-import { shouldExclude } from '../../utils/excludeNames.js';
+import { shouldExclude } from '../../diagnostics/excludeNames.js';
 import { createTextDocument, makeRange } from '../mock/vscode.js';
 
 suite('shouldExclude 单元测试', function () {

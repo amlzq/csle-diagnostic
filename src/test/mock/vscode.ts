@@ -1,5 +1,5 @@
 // Minimal vscode API mock for pure unit tests (no VS Code runtime required).
-// Provides just enough surface area for utils/excludeNames.ts, utils/utils.ts, etc.
+// Provides just enough surface area for diagnostics/excludeNames.ts, conversion/locale.ts, etc.
 
 export class Position {
     constructor(public line: number, public character: number) {}

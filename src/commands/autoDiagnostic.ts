@@ -1,6 +1,7 @@
+import { ResultsStore } from '../scan/resultsStore';
 import * as vscode from 'vscode';
 import { collectFiles } from '../scan/scanWorkspace';
-import { RESULTS_VIEW_ID, ResultsStore } from '../view/resultsTreeProvider';
+import { RESULTS_VIEW_ID } from '../view/resultsTreeProvider';
 import { cancelSilentScan, runScan } from './diagnosticAll';
 
 const DEFAULT_DELAY_MS = 3000;

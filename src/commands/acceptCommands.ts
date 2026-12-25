@@ -1,8 +1,9 @@
+import { ResultsStore } from '../scan/resultsStore';
 import * as vscode from 'vscode';
 import { applyFindings } from '../scan/applyFindings';
 import { Finding, scanDocument } from '../scan/scanDocument';
-import { getUserConfig } from '../utils/config';
-import { ResultNode, ResultsStore } from '../view/resultsTreeProvider';
+import { getUserConfig } from '../config';
+import { ResultNode } from '../view/resultsTreeProvider';
 
 async function accept(store: ResultsStore, findings: Finding[]) {
     if (findings.length === 0) {return;}

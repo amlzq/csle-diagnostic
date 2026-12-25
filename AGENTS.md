@@ -7,12 +7,14 @@ Guidance for AI coding agents and contributors working in this repository.
 VS Code extension written in TypeScript. Sources live in `src/` and compile to `out/`:
 
 - `src/extension.ts` — activation and command registration
-- `src/diagnostics/` — diagnostic collection and severity handling
-- `src/scan/` — document/workspace scanning and applying findings
+- `src/diagnostics/` — diagnostic scheduling, collection and name exclusions
+- `src/scan/` — document/workspace scanning, results store and batch edits
 - `src/quickfix/` — quick fix (code action) provider
 - `src/commands/` — diagnose all, accept all, auto diagnostic on open
 - `src/extractors/` — language registry, text extractors, shared Tree-sitter runtime
-- `src/utils/` — config, OpenCC wrapper, custom dictionary store
+- `src/config.ts` — workspace settings
+- `src/conversion/` — document conversion, locales, literal protection and OpenCC
+- `src/dictionary/` — dictionary files, parsing, cache and commands
 - `src/view/` — results tree view and the custom dictionary webview panel
 - `src/test/` — integration tests (VS Code test CLI); `src/test/unit/` — Mocha unit tests
 - `l10n/` and `package.nls.*.json` — localized UI strings (zh-cn, zh-hk, zh-mo, zh-tw)

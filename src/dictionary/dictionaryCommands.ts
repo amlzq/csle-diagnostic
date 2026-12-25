@@ -3,7 +3,7 @@ import * as fs from 'fs/promises';
 import * as path from 'path';
 import { DictValidation, parseDictionary, renderTemplate, removeEntry, upsertEntry, validateSource, validateTarget } from './dictionaryParser';
 import { openDictionaryPanel } from '../view/dictionaryPanel';
-import { getUserConfig } from '../utils/config';
+import { getUserConfig } from '../config';
 import { toLabel, toLocale } from '../conversion/locale';
 
 import { dictionaryDirectory, dictionaryFile, readDictionary } from './dictionaryFile';
