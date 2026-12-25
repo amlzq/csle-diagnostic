@@ -70,6 +70,7 @@ export async function scanDocument(doc: vscode.TextDocument): Promise<ScanResult
     const { checkGlyph, convertGlyph, excludeNames, checkLiteralExpression, checkDocComment } = getUserConfig(doc);
     const from = toLocale(checkGlyph);
     const to = toLocale(convertGlyph);
+    if (from === to) {return { from, to, findings: [] };}
     const converter = createConverter(from, to, getCustomEntries(to));
 
     let matches: Awaited<ReturnType<Extractor>>;

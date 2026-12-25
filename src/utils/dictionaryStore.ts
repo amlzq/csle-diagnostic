@@ -4,7 +4,7 @@ import * as path from 'path';
 import { DictEntry, DictValidation, parseDictionary, renderTemplate, removeEntry, upsertEntry, validateSource, validateTarget } from './customDict';
 import { openDictionaryPanel } from '../view/dictionaryPanel';
 import { getUserConfig } from './config';
-import { toLocale } from './utils';
+import { toLabel, toLocale } from './utils';
 
 /** 词典按「转换字形」分文件：目录下为 cn.txt / twp.txt / hk.txt / t.txt，与源词字形无关。 */
 const LOCALES = ['cn', 'twp', 'hk', 't'] as const;
@@ -214,15 +214,6 @@ async function addEntry(initialSource?: unknown): Promise<boolean> {
     return true;
 }
 
-function localeLabel(locale: string): string {
-    switch (locale) {
-        case 'cn': return vscode.l10n.t('Simplified Chinese');
-        case 'twp': return vscode.l10n.t('Chinese (Taiwan)');
-        case 'hk': return vscode.l10n.t('Chinese (Hong Kong)');
-        default: return vscode.l10n.t('Traditional Chinese');
-    }
-}
-
 /** 导出：把指定字形的词典另存为文件。 */
 async function exportDictionary(locale: string): Promise<void> {
     const text = await readCurrentText(dictionaryFile(locale));
@@ -264,7 +255,7 @@ async function clearDictionary(locale: string): Promise<void> {
     if (count === 0) {return;}
     const clear = vscode.l10n.t('Clear');
     const answer = await vscode.window.showWarningMessage(
-        vscode.l10n.t('Clear all {0} entries of {1}? This cannot be undone.', count, localeLabel(locale)),
+        vscode.l10n.t('Clear all {0} entries of {1}? This cannot be undone.', count, toLabel(locale)),
         { modal: true }, clear);
     if (answer !== clear) {return;}
     await writeCurrentText(file, '');
@@ -273,7 +264,7 @@ async function clearDictionary(locale: string): Promise<void> {
 /** 打开词典管理面板。 */
 function manageDictionary(): void {
     openDictionaryPanel({
-        locales: LOCALES.map(value => ({ value, label: localeLabel(value) })),
+        locales: LOCALES.map(value => ({ value, label: toLabel(value) })),
         initialLocale: currentConvertLocale(),
         async getState(locale) {
             return { entries: parseDictionary(await readCurrentText(dictionaryFile(locale))).entries };

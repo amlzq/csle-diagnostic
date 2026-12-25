@@ -5,6 +5,17 @@ import { waitForDiagnosticsCount, applyPreferredFix, withConfig } from './utils.
 suite('配置诊断测试', function () {
     this.timeout(60000);
 
+    test('跨界面语言读取已保存的地区设置', async () => {
+        await withConfig({ checkGlyph: '中文（台湾）', convertGlyph: '中文（香港）' }, async () => {
+            const doc = await vscode.workspace.openTextDocument({ language: 'json', content: '{"name":"網路"}' });
+            await vscode.window.showTextDocument(doc);
+            const diagnostics = await waitForDiagnosticsCount(doc.uri, 1);
+            assert.strictEqual(diagnostics.length, 1);
+            await applyPreferredFix(doc, diagnostics[0]);
+            assert.strictEqual(doc.getText(), '{"name":"網絡"}');
+        });
+    });
+
     test('excludeNames 配置应生效', async () => {
         await withConfig({ excludeNames: ['t'] }, async () => {
             const doc = await vscode.workspace.openTextDocument({

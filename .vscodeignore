@@ -11,4 +11,16 @@ vsc-extension-quickstart.md
 **/*.ts
 **/.vscode-test.*
 docs/**
-.log
+**/*.log
+.github/**
+.mocharc.json
+AGENTS.md
+CLAUDE.md
+screenshots/**
+node_modules/tree-sitter-*/prebuilds/**
+node_modules/tree-sitter-*/build/**
+node_modules/tree-sitter-*/src/**
+node_modules/tree-sitter-*/bindings/**
+node_modules/tree-sitter-*/queries/**
+node_modules/tree-sitter-*/grammar.js
+node_modules/tree-sitter-php/tree-sitter-php_only.wasm

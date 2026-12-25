@@ -2,6 +2,7 @@ import * as assert from 'assert';
 import * as fs from 'fs';
 import * as path from 'path';
 import * as ts from 'typescript';
+import { toLocale } from '../../utils/utils';
 import { visit } from 'jsonc-parser';
 
 const root = path.resolve(__dirname, '../../..');
@@ -22,6 +23,15 @@ function placeholders(value: string) {
 suite('Localization', () => {
     const manifest = load('package.nls.json');
     const runtime = load('l10n/bundle.l10n.zh-cn.json');
+    test('saved region settings work across display languages', () => {
+        const regions = { simplified: 'cn', 'traditional.tw': 'twp', 'traditional.hk': 'hk', traditional: 't' };
+        for (const locale of ['', '.zh-cn', '.zh-hk', '.zh-mo', '.zh-tw']) {
+            const labels = load('package.nls' + locale + '.json');
+            for (const [key, value] of Object.entries(regions)) {
+                assert.strictEqual(toLocale(labels['cslediagnostic.' + key]), value);
+            }
+        }
+    });
     test('all package contributions have labels', () => {
         const source = fs.readFileSync(path.join(root, 'package.json'), 'utf8');
         for (const [, key] of source.matchAll(/"%(cslediagnostic\.[^%"]+)%"/g)) {

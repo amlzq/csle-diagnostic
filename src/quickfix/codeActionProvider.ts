@@ -3,7 +3,7 @@ import { getUserConfig } from '../utils/config';
 import { getCustomEntries } from '../utils/dictionaryStore';
 import { createConverter } from '../utils/opencc';
 import { convertLiteral } from '../utils/convertLiteral';
-import { toLocale } from '../utils/utils';
+import { toLabel, toLocale } from '../utils/utils';
 
 export class CsleCodeActionProvider implements vscode.CodeActionProvider {
     provideCodeActions(
@@ -17,6 +17,7 @@ export class CsleCodeActionProvider implements vscode.CodeActionProvider {
         const { checkGlyph, convertGlyph } = getUserConfig(document);
         const from = toLocale(checkGlyph);
         const to = toLocale(convertGlyph);
+        if (from === to) {return actions;}
         const converter = createConverter(from, to, getCustomEntries(to));
 
         for (const diagnostic of context.diagnostics) {
@@ -27,7 +28,7 @@ export class CsleCodeActionProvider implements vscode.CodeActionProvider {
             if (!fixed || fixed === original) {continue;}
 
             const action = new vscode.CodeAction(
-                vscode.l10n.t('Convert to {0}', convertGlyph),
+                vscode.l10n.t('Convert to {0}', toLabel(to)),
                 vscode.CodeActionKind.QuickFix
             );
             action.edit = new vscode.WorkspaceEdit();

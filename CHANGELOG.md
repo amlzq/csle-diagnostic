@@ -1,5 +1,10 @@
 # Unreleased
 
+## 1.0.0
+
+- Read region settings saved in English, Simplified Chinese or Traditional Chinese regardless of the current display language. Matching source and target regions now consistently skip conversion.
+- Exclude local logs, development files and unused native parser binaries from the extension package.
+
 - Reduce repeated work and release parser memory during workspace scans. Report completed files accurately and stop sooner on cancellation.
 - Keep results available when applying edits fails. Report how many files could not be saved after edits were applied.
 
