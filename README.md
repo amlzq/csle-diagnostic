@@ -2,6 +2,8 @@ Language: English | [简体中文](./README.zh-CN.md)
 
 Diagnoses whether string literal expressions contain Chinese characters, and can quickly convert them between the usage of different Chinese regions.
 
+[User Guide](https://csle.zeaon.dev/docs/?p=vse)
+
 ### Features
 
 - **Automatic Chinese detection**: flags string literals that contain Chinese characters while you edit, and converts them to different regional usages (Simplified, Taiwan, Hong Kong, general Traditional) with a quick fix. Checking comments is optional.
