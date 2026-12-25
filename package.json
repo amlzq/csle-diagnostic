@@ -30,6 +30,7 @@
     "onLanguage:javascriptreact",
     "onLanguage:json",
     "onLanguage:jsonc",
+    "onLanguage:vue",
     "onLanguage:xml",
     "onLanguage:properties",
     "onLanguage:yaml",
@@ -37,7 +38,7 @@
     "onLanguage:python",
     "onLanguage:typescript",
     "onLanguage:typescriptreact",
-    "workspaceContains:**/*.{cjs,css,dart,htm,html,js,json,jsonc,jsx,mjs,php,properties,py,ts,tsx,xml,yaml,yml}"
+    "workspaceContains:**/*.{cjs,css,dart,htm,html,js,json,jsonc,jsx,mjs,php,properties,py,ts,tsx,vue,xml,yaml,yml}"
   ],
   "main": "./out/extension.js",
   "l10n": "./l10n",
@@ -129,6 +130,9 @@
               "type": "string"
             },
             "jsonc": {
+              "type": "string"
+            },
+            "vue": {
               "type": "string"
             },
             "xml": {
@@ -309,6 +313,11 @@
           "TypeScript React",
           "tsx"
         ]
+      },
+      {
+        "id": "vue",
+        "extensions": [".vue"],
+        "aliases": ["Vue", "vue"]
       }
     ],
     "commands": [
@@ -518,6 +527,7 @@
     "@babel/parser": "^7.28.6",
     "@babel/traverse": "^7.28.6",
     "@babel/types": "^7.28.6",
+    "@vue/compiler-dom": "^3.5.48",
     "jsonc-parser": "^3.3.1",
     "opencc-js": "^1.4.2",
     "saxes": "^6.0.0",

@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 import { getUserConfig } from '../utils/config';
+import { extractVueStrings } from '../utils/vueExtractor';
 import { jsonValues, xmlValues } from '../utils/structuredValues';
 import { propertiesValues, yamlValues } from '../utils/resourceValues';
 import { shouldExclude } from '../utils/excludeNames';
@@ -39,6 +40,7 @@ type Extractor = (doc: vscode.TextDocument, options: ExtractOptions) =>
 function getExtractor(doc: vscode.TextDocument): { extract: Extractor; docComment: boolean } |
     { resource: typeof yamlValues } | undefined {
     switch (doc.languageId) {
+        case 'vue': return { extract: extractVueStrings, docComment: true };
         case 'yaml': return { resource: yamlValues };
         case 'properties':
             // VS Code also uses this language ID for .gitconfig and other configuration files.
@@ -80,6 +82,7 @@ export async function scanDocument(doc: vscode.TextDocument): Promise<ScanResult
         });
     } else {
         matches = await target.extract(doc, {
+            excludeNames,
             includeLiteralExpression: checkLiteralExpression,
             includeDocComment: target.docComment && checkDocComment,
         });

@@ -1,5 +1,7 @@
 # Unreleased
 
+- Check Vue template text and static attributes, JS/TS scripts and CSS strings in the editor and workspace scans. Preserve interpolations, directives and CSS bindings.
+
 - Check XML text, CDATA and attribute values in the editor and workspace scans. Exclude elements or attributes by name.
 - Support JSONC comments and trailing commas. Check only string values in JSON and JSONC, preserving keys.
 - Check YAML and Properties values in the editor and workspace scans. Exclude YAML keys or dotted paths and Properties keys.

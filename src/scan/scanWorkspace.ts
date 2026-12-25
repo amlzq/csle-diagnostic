@@ -18,7 +18,7 @@ export interface ScanSummary {
     cancelled: boolean;
 }
 
-const SUPPORTED_EXTENSIONS = ['cjs', 'css', 'dart', 'htm', 'html', 'js', 'json', 'jsonc', 'jsx', 'mjs', 'php', 'properties', 'py', 'ts', 'tsx', 'xml', 'yaml', 'yml'];
+const SUPPORTED_EXTENSIONS = ['cjs', 'css', 'dart', 'htm', 'html', 'js', 'json', 'jsonc', 'jsx', 'mjs', 'php', 'properties', 'py', 'ts', 'tsx', 'vue', 'xml', 'yaml', 'yml'];
 const INCLUDE_GLOB = `**/*.{${SUPPORTED_EXTENSIONS.join(',')}}`;
 const DEFAULT_EXCLUDES = [
     '**/node_modules/**', '**/.git/**', '**/out/**', '**/dist/**', '**/build/**',

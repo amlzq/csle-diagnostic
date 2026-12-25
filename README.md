@@ -31,8 +31,11 @@ Diagnoses whether string literal expressions contain Chinese characters, and can
 - PHP
 - Properties
 - Python
+- Vue
 - XML
 - YAML
+
+Vue single-file components support static template text and attributes, JS/TS scripts (including `setup`), and CSS strings. Interpolations, directive expressions and CSS `v-bind()` are skipped. External blocks and non-HTML/CSS preprocessors are skipped.
 
 JSON and JSONC check string values only. Exclude keys or dotted paths such as `app.title`. XML checks text, CDATA and attributes. Exclude an element by name to skip its subtree, or exclude an attribute by name.
 

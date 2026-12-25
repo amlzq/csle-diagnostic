@@ -31,8 +31,11 @@
 - PHP
 - Properties
 - Python
+- Vue
 - XML
 - YAML
+
+Vue 单文件组件支持模板静态文本和属性值、JS/TS 脚本（含 `setup`）及 CSS 字符串。跳过插值、指令表达式、CSS `v-bind()`、外部引用块及 Pug、SCSS 等预处理器块。
 
 JSON 和 JSONC 只检查字符串值，可按键名或路径（如 `app.title`）排除。XML 检查文本、CDATA 和属性值，可按元素名排除整个子树，或按属性名排除指定属性。
 

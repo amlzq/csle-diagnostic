@@ -13,6 +13,8 @@ let phpParserPromise: Promise<any> | null = null;
 let pythonParserPromise: Promise<any> | null = null;
 
 export type ExtractOptions = {
+    excludeNames?: string[];
+    skipCssBindings?: boolean;
     includeLiteralExpression?: boolean;
     includeDocComment?: boolean;
 };
@@ -195,7 +197,7 @@ export async function extractDartStrings(
 }
 
 export function extractWebStrings(
-    doc: vscode.TextDocument,
+    doc: Pick<vscode.TextDocument, 'getText' | 'positionAt'>,
     options?: ExtractOptions
 ): { content: string; range: vscode.Range }[] {
     const text = doc.getText();
@@ -359,7 +361,7 @@ export async function extractHtmlStrings(
 }
 
 export async function extractCssStrings(
-    doc: vscode.TextDocument,
+    doc: Pick<vscode.TextDocument, 'getText' | 'positionAt'>,
     options?: ExtractOptions
 ): Promise<{ content: string; range: vscode.Range }[]> {
     const text = doc.getText();
@@ -396,6 +398,8 @@ export async function extractCssStrings(
 
     const walk = (node: any) => {
         if (!node) {return;}
+        if (options?.skipCssBindings && node.type === 'call_expression' &&
+            node.firstNamedChild?.text === 'v-bind') {return;}
         if (includeLiteralExpression && shouldCaptureTypes.has(node.type)) {
             pushRange(node.startIndex, node.endIndex);
         } else if (includeDocComment && node.type === 'comment') {

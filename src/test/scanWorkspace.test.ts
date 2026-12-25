@@ -39,16 +39,17 @@ suite('批量扫描测试', function () {
         assert.ok(summary.files[0].uri.fsPath.endsWith('b.py'));
     });
 
-    test('扫描 YAML、Properties、JSONC 和 XML 资源文件', async () => {
+    test('扫描 YAML、Properties、JSONC、Vue 和 XML 资源文件', async () => {
         const resources = fs.mkdtempSync(path.join(os.tmpdir(), 'csle-resources-'));
         try {
             for (const ext of ['yml', 'yaml', 'properties']) {
                 fs.writeFileSync(path.join(resources, 'app.' + ext), '简体: 简体测试\n');
             }
+            fs.writeFileSync(path.join(resources, 'app.vue'), '<template>简体测试{{ 简体 }}</template>');
             fs.writeFileSync(path.join(resources, 'app.xml'), '<简体>简体测试</简体>');
             fs.writeFileSync(path.join(resources, 'app.jsonc'), '{"简体": "简体测试", /* 简体 */}');
             const result = await scanScope([vscode.Uri.file(resources)]);
-            assert.strictEqual(result.files.length, 5);
+            assert.strictEqual(result.files.length, 6);
             for (const file of result.files) {
                 assert.deepStrictEqual(file.findings.map(f => f.fixed), ['簡體測試']);
             }
