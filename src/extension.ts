@@ -1,67 +1,17 @@
-// The module 'vscode' contains the VS Code extensibility API
-// Import the module and reference it with the alias vscode in your code below
 import * as vscode from 'vscode';
-import { refreshDiagnostics } from './diagnostics';
+import { registerDiagnostics } from './diagnostics/diagnosticController';
 import { CsleCodeActionProvider } from './quickfix/codeActionProvider';
 import { prewarmTreeSitterRuntime, supportedLanguages } from './extractors';
 import { ensureOpenCC } from './conversion/opencc';
 import { registerScanCommands } from './commands/diagnosticAll';
 import { scheduleAutoDiagnostic } from './commands/autoDiagnostic';
 import { registerDictionary } from './dictionary/dictionaryCommands';
-import { onDidChangeDictionary } from './dictionary/dictionaryStore';
-import { scanOpenedUris } from './scan/scanState';
 
 export async function activate(context: vscode.ExtensionContext) {
     await ensureOpenCC();
     await registerDictionary(context);
 
-    const diagnosticCollection = vscode.languages.createDiagnosticCollection('cslediagnostic');
-    context.subscriptions.push(diagnosticCollection);
-
-    const perDocState = new Map<string, { running: boolean; requestedVersion: number; doc: vscode.TextDocument }>();
-
-    function requestDiagnostics(doc: vscode.TextDocument) {
-        if (!supportedLanguages.includes(doc.languageId)) {return;}
-        if (scanOpenedUris.has(doc.uri.toString())) {return;}
-
-        const key = doc.uri.toString();
-        const existing = perDocState.get(key);
-        const state = existing ?? { running: false, requestedVersion: doc.version, doc };
-        state.requestedVersion = doc.version;
-        state.doc = doc;
-        perDocState.set(key, state);
-
-        if (state.running) {return;}
-
-        void (async () => {
-            state.running = true;
-            try {
-                while (true) {
-                    const version = state.requestedVersion;
-                    const currentDoc = state.doc;
-                    await refreshDiagnostics(currentDoc, diagnosticCollection);
-                    if (state.requestedVersion === version) {break;}
-                }
-            } finally {
-                state.running = false;
-            }
-        })();
-    }
-
-    context.subscriptions.push(
-        vscode.workspace.onDidOpenTextDocument(requestDiagnostics),
-        vscode.workspace.onDidChangeTextDocument(e => requestDiagnostics(e.document)),
-        onDidChangeDictionary(() => {
-            vscode.workspace.textDocuments.forEach(requestDiagnostics);
-        }),
-        vscode.workspace.onDidChangeConfiguration(() => {
-            vscode.workspace.textDocuments.forEach(requestDiagnostics);
-        }),
-        vscode.workspace.onDidCloseTextDocument(doc => {
-            perDocState.delete(doc.uri.toString());
-            diagnosticCollection.delete(doc.uri);
-        })
-    );
+    registerDiagnostics(context);
 
     context.subscriptions.push(
         vscode.languages.registerCodeActionsProvider(
@@ -77,8 +27,6 @@ export async function activate(context: vscode.ExtensionContext) {
     setTimeout(() => {
         void prewarmTreeSitterRuntime();
     }, 0);
-
-    vscode.workspace.textDocuments.forEach(requestDiagnostics);
 }
 
 export function deactivate() { }

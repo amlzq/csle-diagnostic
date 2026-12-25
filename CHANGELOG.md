@@ -1,5 +1,7 @@
 # Unreleased
 
+- Refresh diagnostics when conversion settings or dictionaries change during a scan, and ignore unrelated settings changes.
+
 - Clear old entries when switching dictionary folders. Preserve unrelated edits made while adding an entry and stop writes when reading the dictionary fails.
 
 ## 1.0.0
