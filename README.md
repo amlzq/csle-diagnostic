@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://csle.zeaon.dev/images/csle-dark.svg">
+    <img src="https://csle.zeaon.dev/images/csle.svg" width="120" height="120" alt="Chinese Expression Diagnostic">
+  </picture>
+</p>
+
 Language: English | [简体中文](./README.zh-CN.md)
 
 Diagnoses whether string literal expressions contain Chinese characters, and can quickly convert them between the usage of different Chinese regions.
@@ -6,11 +13,13 @@ Diagnoses whether string literal expressions contain Chinese characters, and can
 
 ### Features
 
-- **Automatic Chinese detection**: flags string literals that contain Chinese characters while you edit, and converts them to different regional usages (Simplified, Taiwan, Hong Kong, general Traditional) with a quick fix. Checking comments is optional.
-- **Choose your regions**: pick which Chinese variant to check and which one to convert to.
-- **Skip what you don't need**: exclude Chinese in keys, tags, or function-call arguments, either globally or for a specific language.
-- **Scan a whole project**: run `Chinese Expression Diagnostic: Diagnostic All Files` from the Command Palette, or right-click a folder and choose `Diagnostic This Folder`. Results are grouped by file; you can jump to an item, accept or dismiss it, or accept everything at once. Nothing is saved automatically, changes can be undone, and scanning on project open is off by default.
-- **Custom dictionary**: override the built-in conversion with your own word mappings, organized by region and shared with your team. Add entries from the right-click menu or a quick fix, and manage, import, or export them in one place.
+- **Live diagnostics**: Flag Chinese characters in string literals as you type and optionally check documentation comments in supported languages.
+- **Quick fixes**: Convert characters and regional wording between Simplified Chinese, Traditional Chinese (Taiwan or Hong Kong), and general Traditional Chinese.
+- **Regional settings**: Choose one variant to check and a different one to convert to.
+- **Exclusion rules**: Skip specific keys, tags, and function arguments globally or by language.
+- **Custom dictionary**: Override built-in mappings for each target variant, import and export entries, and share dictionaries through the project repository.
+- **Batch checks**: Review workspace or folder results individually or accept all changes at once, with undo available before saving.
+- **Automatic checks**: Optionally scan the workspace when a project opens (off by default).
 
 ### Supported languages
 
