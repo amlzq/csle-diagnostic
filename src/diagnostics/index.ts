@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import { scanDocument } from '../scan/scanDocument';
-import { toLabel } from '../utils/utils';
+import { toLabel } from '../conversion/locale';
 
 export async function refreshDiagnostics(
     doc: vscode.TextDocument,

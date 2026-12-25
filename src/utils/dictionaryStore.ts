@@ -4,7 +4,7 @@ import * as path from 'path';
 import { DictEntry, DictValidation, parseDictionary, renderTemplate, removeEntry, upsertEntry, validateSource, validateTarget } from './customDict';
 import { openDictionaryPanel } from '../view/dictionaryPanel';
 import { getUserConfig } from './config';
-import { toLabel, toLocale } from './utils';
+import { toLabel, toLocale } from '../conversion/locale';
 
 /** 词典按「转换字形」分文件：目录下为 cn.txt / twp.txt / hk.txt / t.txt，与源词字形无关。 */
 const LOCALES = ['cn', 'twp', 'hk', 't'] as const;

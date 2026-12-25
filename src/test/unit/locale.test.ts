@@ -1,5 +1,5 @@
 import * as assert from 'assert';
-import { toLocale, toLabel } from '../../utils/utils.js';
+import { toLocale, toLabel } from '../../conversion/locale.js';
 
 suite('toLocale / toLabel 单元测试', function () {
     this.timeout(5000);

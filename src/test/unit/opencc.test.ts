@@ -1,5 +1,5 @@
 import * as assert from 'assert';
-import { ensureOpenCC, createConverter } from '../../utils/opencc.js';
+import { ensureOpenCC, createConverter } from '../../conversion/opencc.js';
 
 suite('OpenCC 转换器单元测试', function () {
     this.timeout(15000);

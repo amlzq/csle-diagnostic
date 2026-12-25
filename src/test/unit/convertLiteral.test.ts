@@ -1,5 +1,5 @@
 import * as assert from 'assert';
-import { convertLiteral } from '../../utils/convertLiteral';
+import { convertLiteral } from '../../conversion/convertLiteral';
 
 const conv = (s: string) => s.replace(/简/g, '簡');
 

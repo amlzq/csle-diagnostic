@@ -1,11 +1,8 @@
+import type { Locale } from '../conversion/opencc';
+import { createDocumentConverter } from '../conversion/conversionService';
 import * as vscode from 'vscode';
-import { getUserConfig } from '../utils/config';
 import { getExtractor } from '../extractors';
 import { shouldExclude } from '../utils/excludeNames';
-import { convertLiteral } from '../utils/convertLiteral';
-import { getCustomEntries } from '../utils/dictionaryStore';
-import { createConverter, Locale } from '../utils/opencc';
-import { toLocale } from '../utils/utils';
 
 export interface Finding {
     uri: vscode.Uri;
@@ -27,11 +24,9 @@ export async function scanDocument(doc: vscode.TextDocument): Promise<ScanResult
     const target = getExtractor(doc);
     if (!target) {return undefined;}
 
-    const { checkGlyph, convertGlyph, excludeNames, checkLiteralExpression, checkDocComment } = getUserConfig(doc);
-    const from = toLocale(checkGlyph);
-    const to = toLocale(convertGlyph);
-    if (from === to) {return { from, to, findings: [] };}
-    const converter = createConverter(from, to, getCustomEntries(to));
+    const { from, to, config, convert } = createDocumentConverter(doc);
+    if (!convert) {return { from, to, findings: [] };}
+    const { excludeNames, checkLiteralExpression, checkDocComment } = config;
 
     const matches = await target.extract(doc, {
         excludeNames,
@@ -44,8 +39,8 @@ export async function scanDocument(doc: vscode.TextDocument): Promise<ScanResult
         if (!/[一-龥]/.test(content)) {continue;}
         if (!target.handlesExclusions && shouldExclude(doc, range, excludeNames)) {continue;}
         const original = doc.getText(range);
-        const fixed = convertLiteral(original, converter);
-        if (!fixed || fixed === original) {continue;}
+        const fixed = convert(original);
+        if (!fixed) {continue;}
         findings.push({ uri: doc.uri, range, original, fixed });
     }
     return { from, to, findings };

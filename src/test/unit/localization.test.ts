@@ -2,7 +2,7 @@ import * as assert from 'assert';
 import * as fs from 'fs';
 import * as path from 'path';
 import * as ts from 'typescript';
-import { toLocale } from '../../utils/utils';
+import { toLocale } from '../../conversion/locale';
 import { visit } from 'jsonc-parser';
 
 const root = path.resolve(__dirname, '../../..');

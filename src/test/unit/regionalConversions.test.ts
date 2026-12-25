@@ -1,8 +1,8 @@
 import * as assert from 'assert';
 import * as fs from 'fs';
 import * as path from 'path';
-import { createConverter, ensureOpenCC } from '../../utils/opencc';
-import { convertLiteral } from '../../utils/convertLiteral';
+import { createConverter, ensureOpenCC } from '../../conversion/opencc';
+import { convertLiteral } from '../../conversion/convertLiteral';
 
 // Snapshot of CsleInspection/src/test/resources/conversions.tsv, in the same column order.
 suite('Regional conversion parity', () => {

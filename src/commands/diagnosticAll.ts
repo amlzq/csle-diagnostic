@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import { getUserConfig } from '../utils/config';
-import { toLocale } from '../utils/utils';
+import { toLocale } from '../conversion/locale';
 import { Finding } from '../scan/scanDocument';
 import { ScanSummary, scanScope } from '../scan/scanWorkspace';
 import { registerAcceptCommands } from './acceptCommands';

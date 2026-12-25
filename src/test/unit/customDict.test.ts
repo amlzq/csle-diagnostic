@@ -1,5 +1,5 @@
 import * as assert from 'assert';
-import { ensureOpenCC, createConverter } from '../../utils/opencc.js';
+import { ensureOpenCC, createConverter } from '../../conversion/opencc.js';
 import { parseDictionary, upsertEntry, removeEntry, validateSource, validateTarget, renderTemplate } from '../../utils/customDict.js';
 
 suite('自定义词典', function () {

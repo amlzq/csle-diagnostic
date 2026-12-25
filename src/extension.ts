@@ -4,7 +4,7 @@ import * as vscode from 'vscode';
 import { refreshDiagnostics } from './diagnostics';
 import { CsleCodeActionProvider } from './quickfix/codeActionProvider';
 import { prewarmTreeSitterRuntime, supportedLanguages } from './extractors';
-import { ensureOpenCC } from './utils/opencc';
+import { ensureOpenCC } from './conversion/opencc';
 import { registerScanCommands } from './commands/diagnosticAll';
 import { scheduleAutoDiagnostic } from './commands/autoDiagnostic';
 import { registerDictionary, onDidChangeDictionary } from './utils/dictionaryStore';
