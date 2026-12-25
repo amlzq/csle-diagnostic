@@ -1,6 +1,6 @@
 import * as assert from 'assert';
 import { ensureOpenCC, createConverter } from '../../conversion/opencc.js';
-import { parseDictionary, upsertEntry, removeEntry, validateSource, validateTarget, renderTemplate } from '../../utils/customDict.js';
+import { parseDictionary, upsertEntry, removeEntry, validateSource, validateTarget, renderTemplate } from '../../dictionary/dictionaryParser.js';
 
 suite('自定义词典', function () {
     suite('parseDictionary', () => {

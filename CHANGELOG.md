@@ -1,5 +1,7 @@
 # Unreleased
 
+- Clear old entries when switching dictionary folders. Preserve unrelated edits made while adding an entry and stop writes when reading the dictionary fails.
+
 ## 1.0.0
 
 - Read region settings saved in English, Simplified Chinese or Traditional Chinese regardless of the current display language. Matching source and target regions now consistently skip conversion.

@@ -7,7 +7,8 @@ import { prewarmTreeSitterRuntime, supportedLanguages } from './extractors';
 import { ensureOpenCC } from './conversion/opencc';
 import { registerScanCommands } from './commands/diagnosticAll';
 import { scheduleAutoDiagnostic } from './commands/autoDiagnostic';
-import { registerDictionary, onDidChangeDictionary } from './utils/dictionaryStore';
+import { registerDictionary } from './dictionary/dictionaryCommands';
+import { onDidChangeDictionary } from './dictionary/dictionaryStore';
 import { scanOpenedUris } from './scan/scanState';
 
 export async function activate(context: vscode.ExtensionContext) {

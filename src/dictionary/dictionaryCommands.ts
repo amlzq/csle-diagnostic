@@ -1,79 +1,18 @@
 import * as vscode from 'vscode';
 import * as fs from 'fs/promises';
 import * as path from 'path';
-import { DictEntry, DictValidation, parseDictionary, renderTemplate, removeEntry, upsertEntry, validateSource, validateTarget } from './customDict';
+import { DictValidation, parseDictionary, renderTemplate, removeEntry, upsertEntry, validateSource, validateTarget } from './dictionaryParser';
 import { openDictionaryPanel } from '../view/dictionaryPanel';
-import { getUserConfig } from './config';
+import { getUserConfig } from '../utils/config';
 import { toLabel, toLocale } from '../conversion/locale';
 
-/** 词典按「转换字形」分文件：目录下为 cn.txt / twp.txt / hk.txt / t.txt，与源词字形无关。 */
-const LOCALES = ['cn', 'twp', 'hk', 't'] as const;
+import { dictionaryDirectory, dictionaryFile, readDictionary } from './dictionaryFile';
+import { LOCALES, editEntries, initializeDictionary, onDidChangeDictionary } from './dictionaryStore';
 
-let storageDir = '';
 let extensionUri: vscode.Uri | undefined;
-const entriesByLocale = new Map<string, ReadonlyArray<DictEntry>>();
-/** 各字形词典文件上次读到的原文，用于跳过内容未变的重复重载（避免重复警告与重复诊断）。 */
-const textByLocale = new Map<string, string>();
-const NO_ENTRIES: ReadonlyArray<DictEntry> = [];
-const changeEmitter = new vscode.EventEmitter<void>();
 
-export const onDidChangeDictionary = changeEmitter.event;
-
-/**
- * 返回转换到字形 `to`（cn / twp / hk / t）时生效的词条。词典未变化时返回同一个数组，
- * 供 createConverter 以数组引用缓存匹配树。
- */
-export function getCustomEntries(to: string): ReadonlyArray<DictEntry> {
-    return entriesByLocale.get(to) ?? NO_ENTRIES;
-}
-
-/** 词典目录：设置值（支持 `${workspaceFolder}`，相对路径按首个工作区文件夹解析），留空用扩展存储目录。 */
-function dictionaryDirectory(): string {
-    const raw = vscode.workspace.getConfiguration('cslediagnostic')
-        .get<string>('customDictionaryDirectory', '').trim();
-    if (raw === '') {return storageDir;}
-    const folder = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath ?? '';
-    const expanded = raw.replace(/\$\{workspaceFolder\}/g, folder);
-    return path.isAbsolute(expanded) ? expanded : path.resolve(folder, expanded);
-}
-
-function dictionaryFile(locale: string): string {
-    return path.join(dictionaryDirectory(), `${locale}.txt`);
-}
-
-/**
- * 读取并解析目录下的词典文件；文件缺失视为没有词条，格式错误时只弹警告。
- * 文件内容与上次相同则跳过，全部未变时不触发变更事件。
- */
-export async function reloadDictionary(): Promise<void> {
-    let changed = false;
-    for (const locale of LOCALES) {
-        const file = dictionaryFile(locale);
-        let text: string | undefined;
-        try {
-            text = await fs.readFile(file, 'utf8');
-        } catch (e) {
-            if ((e as NodeJS.ErrnoException).code !== 'ENOENT') {
-                void vscode.window.showWarningMessage(vscode.l10n.t('Cannot read custom dictionary: {0}', file));
-            }
-        }
-        if (textByLocale.get(locale) === text) {continue;}
-        changed = true;
-        if (text === undefined) {
-            textByLocale.delete(locale);
-            entriesByLocale.delete(locale);
-            continue;
-        }
-        textByLocale.set(locale, text);
-        const { entries, errors } = parseDictionary(text);
-        entriesByLocale.set(locale, entries);
-        if (errors.length > 0) {
-            void vscode.window.showWarningMessage(vscode.l10n.t(
-                'Custom dictionary {0}: {1} invalid lines skipped (first: line {2}).',
-                file, errors.length, errors[0].line));
-        }
-    }
-    if (changed) {changeEmitter.fire();}
+async function readCurrentText(file: string): Promise<string> {
+    return (await readDictionary(file)) ?? '';
 }
 
 function currentConvertLocale(): string {
@@ -102,16 +41,14 @@ async function importDictionary(locale: string = currentConvertLocale()): Promis
     }
 
     const target = dictionaryFile(locale);
-    const exists = await fs.access(target).then(() => true, () => false);
+    const exists = (await readDictionary(target)) !== undefined;
     if (exists) {
         const overwrite = vscode.l10n.t('Overwrite');
         const answer = await vscode.window.showWarningMessage(
             vscode.l10n.t('Overwrite existing dictionary {0}?', target), { modal: true }, overwrite);
         if (answer !== overwrite) {return;}
     }
-    await fs.mkdir(path.dirname(target), { recursive: true });
-    await fs.writeFile(target, text, 'utf8');
-    await reloadDictionary();
+    await editEntries(target, () => text);
 
     void vscode.window.showInformationMessage(errors.length > 0
         ? vscode.l10n.t('Imported {0} entries; {1} invalid lines skipped.', entries.length, errors.length)
@@ -136,16 +73,6 @@ async function editDictionary(locale: string = currentConvertLocale()): Promise<
     await vscode.window.showTextDocument(await vscode.workspace.openTextDocument(vscode.Uri.file(file)));
 }
 
-async function readCurrentText(file: string): Promise<string> {
-    return fs.readFile(file, 'utf8').catch(() => '');
-}
-
-async function writeCurrentText(file: string, text: string): Promise<void> {
-    await fs.mkdir(path.dirname(file), { recursive: true });
-    await fs.writeFile(file, text, 'utf8');
-    await reloadDictionary();
-}
-
 function validationMessage(code: DictValidation | undefined): string | undefined {
     switch (code) {
         case 'empty': return vscode.l10n.t('Must not be empty');
@@ -162,15 +89,16 @@ async function saveEntry(locale: string, oldSource: string | undefined, source: 
     const error = validationMessage(validateSource(from)) ?? validationMessage(validateTarget(to));
     if (error) {return error;}
     const file = dictionaryFile(locale);
-    let text = await readCurrentText(file);
-    if (oldSource !== undefined && oldSource !== from) {text = removeEntry(text, oldSource);}
-    await writeCurrentText(file, upsertEntry(text, from, to));
+    await editEntries(file, text => {
+        if (oldSource !== undefined && oldSource !== from) {text = removeEntry(text, oldSource);}
+        return upsertEntry(text, from, to);
+    });
     return undefined;
 }
 
 async function deleteEntry(locale: string, source: string): Promise<void> {
     const file = dictionaryFile(locale);
-    await writeCurrentText(file, removeEntry(await readCurrentText(file), source));
+    await editEntries(file, text => removeEntry(text, source));
 }
 
 /** 去掉字符串字面量两侧的引号与前缀，作为添加词条时 From 的预填值。 */
@@ -209,7 +137,7 @@ async function addEntry(initialSource?: unknown): Promise<boolean> {
     }))?.trim();
     if (!target) {return false;}
 
-    await writeCurrentText(file, upsertEntry(text, source, target));
+    await editEntries(file, latest => upsertEntry(latest, source, target));
     void vscode.window.showInformationMessage(vscode.l10n.t('Saved: {0} → {1}', source, target));
     return true;
 }
@@ -258,7 +186,7 @@ async function clearDictionary(locale: string): Promise<void> {
         vscode.l10n.t('Clear all {0} entries of {1}? This cannot be undone.', count, toLabel(locale)),
         { modal: true }, clear);
     if (answer !== clear) {return;}
-    await writeCurrentText(file, '');
+    await editEntries(file, () => '');
 }
 
 /** 打开词典管理面板。 */
@@ -282,31 +210,8 @@ function manageDictionary(): void {
 
 export async function registerDictionary(context: vscode.ExtensionContext): Promise<void> {
     extensionUri = context.extensionUri;
-    storageDir = path.join(context.globalStorageUri.fsPath, 'dictionaries');
-    await reloadDictionary();
-
-    let watcher: vscode.FileSystemWatcher | undefined;
-    const rewatch = () => {
-        watcher?.dispose();
-        watcher = vscode.workspace.createFileSystemWatcher(
-            new vscode.RelativePattern(vscode.Uri.file(dictionaryDirectory()), '*.txt'));
-        const reload = () => { void reloadDictionary(); };
-        watcher.onDidChange(reload);
-        watcher.onDidCreate(reload);
-        watcher.onDidDelete(reload);
-    };
-    rewatch();
-
+    await initializeDictionary(context);
     context.subscriptions.push(
-        { dispose: () => watcher?.dispose() },
-        changeEmitter,
-        vscode.workspace.onDidChangeConfiguration(e => {
-            if (e.affectsConfiguration('cslediagnostic.customDictionaryDirectory')) {
-                textByLocale.clear();
-                rewatch();
-                void reloadDictionary();
-            }
-        }),
         vscode.commands.registerCommand('cslediagnostic.importDictionary', () => importDictionary()),
         vscode.commands.registerCommand('cslediagnostic.editDictionary', () => editDictionary()),
         vscode.commands.registerCommand('cslediagnostic.addDictionaryEntry', addEntry),

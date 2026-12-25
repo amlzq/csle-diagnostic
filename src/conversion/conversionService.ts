@@ -1,6 +1,6 @@
 import type * as vscode from 'vscode';
 import { getUserConfig } from '../utils/config';
-import { getCustomEntries } from '../utils/dictionaryStore';
+import { getCustomEntries } from '../dictionary/dictionaryStore';
 import { convertLiteral } from './convertLiteral';
 import { toLocale } from './locale';
 import { createConverter } from './opencc';

@@ -73,8 +73,14 @@ export function openDictionaryPanel(backend: PanelBackend): void {
         panel,
         reset: initial => { locale = initial; void send(); },
     };
+    const reportError = (error: unknown) => {
+        const message = error instanceof Error ? error.message : String(error);
+        void panel.webview.postMessage({ type: 'error', message });
+    };
     const send = async (extra: { error?: string; saved?: boolean } = {}) => {
-        const state = await backend.getState(locale);
+        const requested = locale;
+        const state = await backend.getState(requested).catch(reportError);
+        if (!state || requested !== locale) {return;}
         void panel.webview.postMessage({
             type: 'state', ...state, locale, locales: backend.locales, labels: labels(), ...extra });
     };
@@ -88,45 +94,49 @@ export function openDictionaryPanel(backend: PanelBackend): void {
         }),
         panel.onDidChangeViewState(e => { if (e.webviewPanel.visible) {void send();} }),
         panel.webview.onDidReceiveMessage(async (message: PanelMessage) => {
-            switch (message.type) {
-                case 'ready':
-                    await send();
-                    break;
-                case 'setLocale':
-                    if (backend.locales.some(l => l.value === message.locale)) {
-                        locale = message.locale;
+            try {
+                switch (message.type) {
+                    case 'ready':
                         await send();
+                        break;
+                    case 'setLocale':
+                        if (backend.locales.some(l => l.value === message.locale)) {
+                            locale = message.locale;
+                            await send();
+                        }
+                        break;
+                    case 'save': {
+                        const error = await backend.save(locale, message.oldSource, message.source, message.target);
+                        if (error) {
+                            void panel.webview.postMessage({ type: 'error', message: error });
+                            if (message.oldSource !== undefined) {await send({ error });}
+                        } else {
+                            await send({ saved: message.oldSource === undefined });
+                        }
+                        break;
                     }
-                    break;
-                case 'save': {
-                    const error = await backend.save(locale, message.oldSource, message.source, message.target);
-                    if (error) {
-                        void panel.webview.postMessage({ type: 'error', message: error });
-                        if (message.oldSource !== undefined) {await send({ error });}
-                    } else {
-                        await send({ saved: message.oldSource === undefined });
-                    }
-                    break;
+                    case 'delete':
+                        await backend.remove(locale, message.source);
+                        await send();
+                        break;
+                    case 'import':
+                        await backend.importFile(locale);
+                        break;
+                    case 'openFile':
+                        await backend.openFile(locale);
+                        break;
+                    case 'export':
+                        await backend.exportFile(locale);
+                        break;
+                    case 'template':
+                        await backend.downloadTemplate(locale);
+                        break;
+                    case 'clear':
+                        await backend.clear(locale);
+                        break;
                 }
-                case 'delete':
-                    await backend.remove(locale, message.source);
-                    await send();
-                    break;
-                case 'import':
-                    await backend.importFile(locale);
-                    break;
-                case 'openFile':
-                    await backend.openFile(locale);
-                    break;
-                case 'export':
-                    await backend.exportFile(locale);
-                    break;
-                case 'template':
-                    await backend.downloadTemplate(locale);
-                    break;
-                case 'clear':
-                    await backend.clear(locale);
-                    break;
+            } catch (error) {
+                reportError(error);
             }
         }),
     ];
